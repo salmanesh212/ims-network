@@ -7,6 +7,7 @@ import { z } from "zod";
 import { requireActiveMember } from "@/server/account-state";
 import { checkRateLimit } from "@/server/redis/rate-limit";
 import { publishMessageNotice } from "@/server/realtime/stream-publisher";
+import { conversationBlocked } from "@/server/network/messaging-gate";
 
 import {
   MessageSendError,
@@ -56,6 +57,11 @@ export async function sendDirectMessage(input: unknown) {
         : "RATE_LIMIT_UNAVAILABLE",
       decision.retryAfterSeconds,
     );
+  }
+
+  // A block between the participants stops new messages (Milestone 3).
+  if (await conversationBlocked(session.user.id, parsed.data.conversationId)) {
+    throw new MessageSendError("CONVERSATION_UNAVAILABLE");
   }
 
   // This resolves only after the PostgreSQL transaction commits.

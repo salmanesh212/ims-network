@@ -68,10 +68,11 @@ export function MemberAvatar({
         <div
           role="img"
           aria-label={`Avatar for ${displayName}`}
-          className="flex size-full items-center justify-center font-semibold text-muted-foreground"
-        >
-          {getInitials(displayName)}
-        </div>
+          // Initials are drawn with CSS generated content: they are decorative,
+          // and the accessible name stays the aria-label (WCAG 2.5.3 label in name).
+          data-initials={getInitials(displayName)}
+          className="ims-avatar-initials flex size-full items-center justify-center font-semibold text-muted-foreground"
+        />
       )}
     </div>
   );

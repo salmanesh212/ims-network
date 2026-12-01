@@ -7,7 +7,9 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: [
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "X-Frame-Options", value: "DENY" },
-      { key: "Referrer-Policy", value: "no-referrer" },
+      // same-origin: no referrer leaves the site, and native form POSTs keep a real Origin
+      // header (no-referrer sends "Origin: null", which Next.js rejects for Server Actions).
+      { key: "Referrer-Policy", value: "same-origin" },
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
       { key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'" },
       // Evaluate script restrictions without breaking streaming or cached routes.

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type KeyboardEvent } from "react";
-import { LayoutDashboard, UsersRound, MessageCircle, Bell, UserRound, ShieldCheck, Search, PanelLeft, Menu, X, Settings, KeyRound, ArrowRight, Smartphone, Flag } from "lucide-react";
+import { LayoutDashboard, UsersRound, MessageCircle, Bell, UserRound, ShieldCheck, Search, PanelLeft, Menu, X, Settings, KeyRound, ArrowRight, Smartphone, Flag, Handshake, Users } from "lucide-react";
 import { MemberAvatar } from "@/components/members/member-avatar";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 
@@ -14,6 +14,8 @@ const serverSnapshot = () => false;
 const primary = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/members", label: "Directory", icon: UsersRound },
+  { href: "/network", label: "My network", icon: Handshake },
+  { href: "/communities", label: "Communities", icon: Users },
   { href: "/messages", label: "Messages", icon: MessageCircle },
   { href: "/notifications", label: "Notifications", icon: Bell },
   { href: "/profile", label: "My profile", icon: UserRound },
@@ -60,20 +62,20 @@ export function MemberShell({ children, name, year, canAdmin, canRecover, userId
   return <div className={`ims-workspace ${collapsed ? "ims-collapsed" : ""}`}>
     <a className="ims-skip" href="#member-content">Skip to content</a>
     <aside id="ims-sidebar" className={`ims-nav ${mobile ? "ims-nav-open" : ""}`}>
-      <Link href="/dashboard" prefetch={false} className="ims-brand" aria-label="IMS Network dashboard" onClick={() => setMobile(false)}><span className="ims-mark" aria-hidden="true"/><span className="ims-nav-label">IMS Network<small>ESITH alumni</small></span></Link>
+      <Link href="/dashboard" prefetch={false} className="ims-brand" title="IMS Network dashboard" onClick={() => setMobile(false)}><span className="ims-mark" aria-hidden="true"/><span className="ims-nav-label">IMS Network<small>ESITH alumni</small></span></Link>
       <nav aria-label="Member navigation" className="ims-nav-links">
         {routes.map(({ href, label, icon: Icon }) => <Link key={href} href={href} prefetch={false} aria-current={current?.href === href ? "page" : undefined} aria-label={label} title={label} onClick={() => setMobile(false)}><Icon size={19} aria-hidden="true"/><span className="ims-nav-label">{label}</span></Link>)}
       </nav>
-      <div className="ims-nav-bottom"><Link href="/profile" prefetch={false} className="ims-account" title="Edit profile" aria-label="Edit profile" onClick={() => setMobile(false)}><MemberAvatar userId={userId} displayName={name} hasAvatar={hasAvatar} version={avatarVersion} size="sm"/><span className="ims-nav-label ims-account-copy"><strong>{name}</strong><small>{year ? `Class of ${year}` : "Member profile"}</small></span></Link><SignOutButton/></div>
+      <div className="ims-nav-bottom"><Link href="/profile" prefetch={false} className="ims-account" title="Edit profile" onClick={() => setMobile(false)}><MemberAvatar userId={userId} displayName={name} hasAvatar={hasAvatar} version={avatarVersion} size="sm"/><span className="ims-nav-label ims-account-copy"><strong>{name}</strong><small>{year ? `Class of ${year}` : "Member profile"}</small></span></Link><SignOutButton/></div>
     </aside>
     <div className="ims-workspace-main">
       <header className="ims-topbar">
         <button type="button" className="ims-icon-button ims-desktop-toggle" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed} aria-controls="ims-sidebar" onClick={() => setCollapsed(value => !value)}><PanelLeft size={19} aria-hidden="true"/></button>
         <button type="button" className="ims-icon-button ims-mobile-toggle" aria-label={mobile ? "Close navigation" : "Open navigation"} aria-expanded={mobile} aria-controls="ims-sidebar" onClick={() => setMobile(value => !value)}>{mobile ? <X size={20} aria-hidden="true"/> : <Menu size={20} aria-hidden="true"/>}</button>
-        <button type="button" ref={searchTrigger} className="ims-search-trigger" onClick={openSearch} aria-label="Search and quick navigation"><Search size={18} aria-hidden="true"/><span>Search alumni or navigate…</span><kbd>Ctrl / ⌘ K</kbd></button>
+        <button type="button" ref={searchTrigger} className="ims-search-trigger" onClick={openSearch} title="Search and quick navigation"><Search size={18} aria-hidden="true"/><span>Search alumni or navigate…</span><kbd>Ctrl / ⌘ K</kbd></button>
         <label className="sr-only" htmlFor="ims-theme">Appearance</label><select id="ims-theme" className="ims-theme" value={mounted ? theme ?? "dark" : "dark"} onChange={event => setTheme(event.target.value)}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
         <Link className="ims-icon-button" href="/notifications" prefetch={false} aria-label="Notifications" title="Notifications"><Bell size={19} aria-hidden="true"/></Link>
-        <Link className="ims-top-profile" href="/profile" prefetch={false} aria-label="My profile"><MemberAvatar userId={userId} displayName={name} hasAvatar={hasAvatar} version={avatarVersion} size="sm"/></Link>
+        <Link className="ims-top-profile" href="/profile" prefetch={false} aria-label="My profile" title="My profile"><span aria-hidden="true"><MemberAvatar userId={userId} displayName={name} hasAvatar={hasAvatar} version={avatarVersion} size="sm"/></span></Link>
       </header>
       <main id="member-content" tabIndex={-1} className="ims-content">{children}</main>
     </div>

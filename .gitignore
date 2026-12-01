@@ -46,3 +46,10 @@ next-env.d.ts
 IMS_NETWORK_STATE_BUNDLE.txt
 .vercel
 .env*
+
+# Local development credentials written by tools/local/seed.ts
+.local-credentials.txt
+
+# Playwright
+/test-results/
+/playwright-report/

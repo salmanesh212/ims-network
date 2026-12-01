@@ -14,7 +14,8 @@ for (const [rel, expected] of Object.entries(baseline)) {
   if (hash(bytes) !== expected.raw) lineEndings++;
 }
 const journal = JSON.parse(fs.readFileSync(path.join(root, 'drizzle/meta/_journal.json'), 'utf8'));
-assert.equal(journal.entries.length, 9, 'New migration requires reviewed baseline update');
+const reviewed = Object.keys(baseline).filter(k => /^drizzle\/\d{4}_[a-z0-9_]+\.sql$/.test(k)).length;
+assert.equal(journal.entries.length, reviewed, 'New migration requires reviewed baseline update');
 const sql = fs.readdirSync(path.join(root, 'drizzle')).filter(n => n.endsWith('.sql')).sort();
 assert.deepEqual(sql, journal.entries.map(e => e.tag + '.sql').sort());
 for (const [i,e] of journal.entries.entries()) {
@@ -26,4 +27,4 @@ if (lineEndings) {
   console.warn('NOTICE: '+lineEndings+' migration files differ only in line endings. Exact ledger bytes must be reconciled before deployment/migration.');
   if (process.argv.includes('--exact')) process.exitCode=1;
 }
-if (!process.exitCode) console.log('PHASE23_MIGRATION_CONTENT PASS (9 migrations; '+lineEndings+' raw-byte differences)');
+if (!process.exitCode) console.log('PHASE23_MIGRATION_CONTENT PASS ('+journal.entries.length+' migrations; '+lineEndings+' raw-byte differences)');

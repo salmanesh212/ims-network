@@ -47,7 +47,38 @@ export async function exportOwnData(userId: string, sessionId: string, before: s
   const items = sent.slice(0, EXPORT_PAGE_SIZE);
   const last = items.at(-1);
   const next = sent.length > EXPORT_PAGE_SIZE && last && typeof last === "object" && "sequence" in last && validExportCursor(last.sequence) ? last.sequence : null;
-  return { format: "ims-personal-data-v1", account: rows[0].account, profile: rows[0].profile,
+  // Professional-network data (IMS evolution, Milestones 1–4). First page only,
+  // after the session and ACTIVE checks above. Other members appear by id only.
+  const network = before === null ? (await sql`
+    SELECT jsonb_build_object(
+      'professionalProfile', (SELECT jsonb_build_object('headline', p."headline", 'academicStatus', p."academic_status",
+          'enrollmentYear', p."enrollment_year", 'cohortId', p."cohort_id", 'industry', p."industry",
+          'professionalStatus', p."professional_status", 'countryCode', p."country_code",
+          'openToInternship', p."open_to_internship", 'openToPfe', p."open_to_pfe", 'openToEmployment', p."open_to_employment",
+          'openToCollaboration', p."open_to_collaboration", 'profileVisibility', p."profile_visibility",
+          'contactVisibility', p."contact_visibility", 'messagePermission', p."message_permission")
+        FROM "profiles" p WHERE p."user_id" = ${userId}),
+      'entries', COALESCE((SELECT jsonb_agg(to_jsonb(e) - 'user_id') FROM (SELECT * FROM "profile_entries" WHERE "user_id" = ${userId} LIMIT 200) e), '[]'::jsonb),
+      'skills', COALESCE((SELECT jsonb_agg(jsonb_build_object('name', s."name", 'kind', ps."kind")) FROM "profile_skills" ps JOIN "skills" s ON s."id" = ps."skill_id" WHERE ps."user_id" = ${userId}), '[]'::jsonb),
+      'languages', COALESCE((SELECT jsonb_agg(jsonb_build_object('language', "language", 'level', "level")) FROM "profile_languages" WHERE "user_id" = ${userId}), '[]'::jsonb),
+      'links', COALESCE((SELECT jsonb_agg(jsonb_build_object('kind', "kind", 'url', "url")) FROM "profile_links" WHERE "user_id" = ${userId}), '[]'::jsonb),
+      'verification', (SELECT jsonb_build_object('status', "status", 'claimedStatus', "claimed_status", 'claimedCohortId', "claimed_cohort_id",
+          'evidence', "evidence", 'submittedAt', "submitted_at", 'reviewedAt', "reviewed_at", 'reviewNote', "review_note")
+        FROM "member_verifications" WHERE "user_id" = ${userId}),
+      'connections', COALESCE((SELECT jsonb_agg(jsonb_build_object('memberId', CASE WHEN "low_user_id" = ${userId} THEN "high_user_id" ELSE "low_user_id" END,
+          'status', "status", 'requestedByMe', "requested_by" = ${userId}, 'message', CASE WHEN "requested_by" = ${userId} THEN "message" END, 'createdAt', "created_at"))
+        FROM "connections" WHERE ${userId} IN ("low_user_id", "high_user_id")), '[]'::jsonb),
+      'blockedMembers', COALESCE((SELECT jsonb_agg(jsonb_build_object('memberId', "blocked_id", 'createdAt', "created_at")) FROM "user_blocks" WHERE "blocker_id" = ${userId}), '[]'::jsonb),
+      'savedMembers', COALESCE((SELECT jsonb_agg(jsonb_build_object('memberId', "saved_user_id", 'createdAt', "created_at")) FROM "saved_members" WHERE "owner_id" = ${userId}), '[]'::jsonb),
+      'groups', COALESCE((SELECT jsonb_agg(jsonb_build_object('group', g."name", 'role', m."role", 'status', m."status", 'joinedAt', m."created_at"))
+        FROM "group_memberships" m JOIN "groups" g ON g."id" = m."group_id" WHERE m."user_id" = ${userId}), '[]'::jsonb),
+      'groupPosts', COALESCE((SELECT jsonb_agg(jsonb_build_object('group', g."name", 'kind', gp."kind", 'title', gp."title", 'body', gp."body",
+          'createdAt', gp."created_at", 'deletedAt', gp."deleted_at"))
+        FROM (SELECT * FROM "group_posts" WHERE "author_id" = ${userId} ORDER BY "created_at" DESC LIMIT 500) gp JOIN "groups" g ON g."id" = gp."group_id"), '[]'::jsonb),
+      'groupPostReports', COALESCE((SELECT jsonb_agg(jsonb_build_object('postId', "post_id", 'reason', "reason", 'status', "status", 'createdAt', "created_at"))
+        FROM "group_post_reports" WHERE "reporter_id" = ${userId}), '[]'::jsonb)
+    ) AS network`)[0]?.network ?? null : null;
+  return { format: "ims-personal-data-v1", account: rows[0].account, profile: rows[0].profile, network,
     sentMessages: items.filter(item => item && typeof item === "object" && "ownMessage" in item && item.ownMessage === true),
     ownReactions: items.filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object" && "reaction" in item && item.reaction != null)).map(item => ({messageId: item.messageId, conversationId: item.conversationId, reaction: item.reaction})), ownReports: items.filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object" && "report" in item && item.report != null)).map(item=>item.report), moderatorCapability: rows[0].moderator_capability === true, nextBefore: next };
 }

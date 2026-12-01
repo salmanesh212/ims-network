@@ -33,7 +33,11 @@ async function main() {
   assert.equal((await evaluateRateLimit(null,digest,"deny")).allowed,false);
   await assert.rejects(limiter.limit("raw-user"));
   assert.deepEqual(previewLimits.passwordChange, [5, 600]);
-  assert.equal(Object.keys(previewLimits).length,21);
+  // Every Redis limiter kind has a Preview (and local development) equivalent.
+  const redisKinds = [...(await import("node:fs")).readFileSync("src/server/redis/rate-limit.ts", "utf8").matchAll(/^\s+(\w+): createLimiter\(/gm)].map(m => m[1]).sort();
+  assert.ok(redisKinds.length >= 21);
+  assert.deepEqual(Object.keys(previewLimits).sort(), redisKinds);
+  for (const [limit, seconds] of Object.values(previewLimits)) assert.ok(limit > 0 && seconds > 0);
   console.log("PHASE24_DEDICATED_REDIS_POLICY PASS");
 }
 void main().catch(error=>{console.error(error);process.exitCode=1;});

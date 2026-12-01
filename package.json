@@ -4,15 +4,23 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:local": "node tools/local/dev.cjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "test": "tsx --test \"tests/unit/**/*.test.ts\"",
+    "test:e2e": "playwright test",
     "state": "powershell -NoProfile -File tools/collect-state.ps1",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "db:health": "tsx tools/check-db-health.ts"
+    "db:health": "tsx tools/check-db-health.ts",
+    "local:docker": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/local/docker-desktop-recover.ps1",
+    "local:db": "docker compose -f tools/local/docker-compose.yml up -d",
+    "local:db:stop": "docker compose -f tools/local/docker-compose.yml down",
+    "local:migrate": "node tools/local/migrate.cjs",
+    "local:seed": "tsx tools/local/seed.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -40,6 +48,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

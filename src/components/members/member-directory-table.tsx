@@ -18,7 +18,7 @@ export function MemberDirectoryTable({ members, showAvatars = true }: { members:
             <td role="cell" className="ims-dir-program"><span className="ims-dir-label" aria-hidden="true">Program</span><span>{member.program || "—"}</span></td>
             <td role="cell" className="ims-dir-class tabular-nums"><span className="ims-dir-label" aria-hidden="true">Class</span><span>{member.graduationYear ?? "—"}</span></td>
             <td role="cell" className="ims-dir-about"><span className="ims-dir-label" aria-hidden="true">About</span>{member.skills ? <div className="ims-skill-tags" aria-label="Skills">{Array.from(new Set(member.skills.split(/[,;\n]/).map(skill => skill.trim()).filter(Boolean))).slice(0,4).map(skill => <span key={skill}>{skill}</span>)}</div> : <span className="ims-dir-bio">{member.bio || "—"}</span>}{member.mentorship === "open" && <span className="ims-mentor-label">Open to mentor</span>}{member.mentorship === "seeking" && <span className="ims-mentor-label">Seeking mentor</span>}</td>
-            <td role="cell" className="ims-dir-action"><Link href={`/members/${encodeURIComponent(member.userId)}`} prefetch={false} className="ims-outline-button" aria-label={`View ${member.displayName}'s profile`}>View profile</Link></td>
+            <td role="cell" className="ims-dir-action"><Link href={`/members/${encodeURIComponent(member.userId)}`} prefetch={false} className="ims-outline-button" aria-label={`View profile of ${member.displayName}`}>View profile</Link></td>
           </tr>
         ))}</tbody>
       </table>

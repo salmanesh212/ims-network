@@ -21,7 +21,7 @@ async function main(){
  const names=['job_title','company','location','skills','mentorship'];const sql=read('drizzle/0006_professional_profiles.sql');
  for(const name of names){assert.deepEqual(next.tables['public.profiles'].columns[name],{name,type:'text',primaryKey:false,notNull:false});delete next.tables['public.profiles'].columns[name];assert.ok(sql.includes(`ALTER TABLE "profiles" ADD COLUMN "${name}" text;`));assert.ok(read('src/server/privacy/data-service.ts').includes(`p."${name}"`));}
  next.id=old.id;next.prevId=old.prevId;assert.deepEqual(next,old);assert.equal(sql.split('--> statement-breakpoint').length,5);assert.doesNotMatch(sql,/\b(?:DROP|DELETE|TRUNCATE|UPDATE)\b/i);
- const journal=JSON.parse(read('drizzle/meta/_journal.json'));assert.equal(journal.entries[6].tag,'0006_professional_profiles');assert.equal(journal.entries.length,9);
+ const journal=JSON.parse(read('drizzle/meta/_journal.json'));assert.equal(journal.entries[6].tag,'0006_professional_profiles');assert.ok(journal.entries.length>=9,'later migrations are governed by tools/ci/migration-baseline.json');
  assert.match(read('src/server/members/detail-cache.ts'),/professional-v1/);assert.match(read('src/server/profile/service.ts'),/updatedAt: nextProfileUpdatedAt/);
  console.log('PHASE22_EXPANSION_MOCK PASS — stable identity, reduced motion, authorized read hints, no-op suppression, additive migration and export checks');
 }

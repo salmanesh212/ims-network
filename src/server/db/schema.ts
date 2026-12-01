@@ -1,4 +1,5 @@
 import {
+  boolean,
   check,
   uniqueIndex,
   index,
@@ -13,6 +14,7 @@ import {
 import { sql } from "drizzle-orm";
 import { user } from "./auth-schema";
 import { messages } from "./messaging-schema";
+import { cohorts } from "./network-schema";
 
 export * from "./auth-schema";
 export * from "./messaging-schema";
@@ -187,6 +189,21 @@ export const profiles = pgTable(
     skills: text("skills"),
     mentorship: text("mentorship"),
 
+    // Milestone 1 — professional profile (migration 0009).
+    headline: text("headline"),
+    academicStatus: text("academic_status"),
+    enrollmentYear: integer("enrollment_year"),
+    cohortId: text("cohort_id").references(() => cohorts.id, { onDelete: "set null" }),
+    industry: text("industry"),
+    professionalStatus: text("professional_status"),
+    countryCode: text("country_code"),
+    openToInternship: boolean("open_to_internship").default(false).notNull(),
+    openToPfe: boolean("open_to_pfe").default(false).notNull(),
+    openToEmployment: boolean("open_to_employment").default(false).notNull(),
+    openToCollaboration: boolean("open_to_collaboration").default(false).notNull(),
+    profileVisibility: text("profile_visibility").default("MEMBERS").notNull(),
+    contactVisibility: text("contact_visibility").default("CONNECTIONS").notNull(),
+    messagePermission: text("message_permission").default("MEMBERS").notNull(),
 
     avatarUrl: text("avatar_url"),
 
@@ -218,6 +235,15 @@ export const profiles = pgTable(
     index("profiles_graduation_year_idx").on(
       table.graduationYear,
     ),
+
+    index("profiles_cohort_idx").on(table.cohortId),
+    check("profiles_academic_status_chk", sql`${table.academicStatus} IS NULL OR ${table.academicStatus} IN ('STUDENT','GRADUATE')`),
+    check("profiles_professional_status_chk", sql`${table.professionalStatus} IS NULL OR ${table.professionalStatus} IN ('EMPLOYED','SELF_EMPLOYED','SEEKING','STUDYING','OTHER')`),
+    check("profiles_country_code_chk", sql`${table.countryCode} IS NULL OR ${table.countryCode} ~ '^[A-Z]{2}$'`),
+    check("profiles_enrollment_year_chk", sql`${table.enrollmentYear} IS NULL OR ${table.enrollmentYear} BETWEEN 1950 AND 2100`),
+    check("profiles_visibility_chk", sql`${table.profileVisibility} IN ('MEMBERS','CONNECTIONS','HIDDEN')`),
+    check("profiles_contact_visibility_chk", sql`${table.contactVisibility} IN ('MEMBERS','CONNECTIONS','PRIVATE')`),
+    check("profiles_message_permission_chk", sql`${table.messagePermission} IN ('MEMBERS','CONNECTIONS')`),
   ],
 );
 
@@ -234,3 +260,5 @@ export const messageReports = pgTable("message_reports", {
   createdAt: timestamp("created_at",{withTimezone:true}).defaultNow().notNull(),
   reviewedAt: timestamp("reviewed_at",{withTimezone:true}),
 }, t=>[uniqueIndex("message_reports_reporter_message_uq").on(t.reporterId,t.messageId),index("message_reports_status_created_idx").on(t.status,t.createdAt),index("message_reports_reporter_created_idx").on(t.reporterId,t.createdAt),check("message_reports_category_chk",sql`${t.category} IN ('SPAM','HARASSMENT','OTHER')`),check("message_reports_status_chk",sql`${t.status} IN ('OPEN','DISMISSED','ESCALATED')`)]);
+
+export * from "./network-schema";

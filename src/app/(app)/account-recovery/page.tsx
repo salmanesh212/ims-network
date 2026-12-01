@@ -1,10 +1,14 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { requireAccountStatusPage } from "@/server/account-state/routing";
 import { configuredOwnerId } from "@/server/account-state/owner";
 import { recoveryEnabled, recoveryEligible } from "@/server/auth/recovery-code-core";
 import { RecoveryCodeForm } from "@/components/auth/recovery-code-form";
 
-export default async function AccountRecoveryPage() {
+export default function AccountRecoveryPage() {
+  return <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading recovery options…</p>}><AccountRecoveryContent /></Suspense>;
+}
+async function AccountRecoveryContent() {
   const { session, accountState } = await requireAccountStatusPage("ACTIVE");
   const eligible = recoveryEligible({ userId: session.user.id, status: accountState.status, role: accountState.role,
     emailVerified: session.user.emailVerified }, configuredOwnerId());

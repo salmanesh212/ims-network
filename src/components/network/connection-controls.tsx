@@ -1,0 +1,62 @@
+import { Bookmark, BookmarkCheck, Check, UserMinus, UserPlus, X } from "lucide-react";
+
+import {
+  acceptAction,
+  cancelAction,
+  connectAction,
+  declineAction,
+  removeConnectionAction,
+  toggleSavedAction,
+} from "@/app/(app)/network/actions";
+
+export type ConnectionState = "NONE" | "CONNECTED" | "OUTGOING" | "INCOMING" | "SELF";
+
+function Hidden({ target, returnTo }: { target: string; returnTo: string }) {
+  return <><input type="hidden" name="target" value={target} /><input type="hidden" name="return" value={returnTo} /></>;
+}
+
+/** Connection status and actions, rendered the same way everywhere. Server-side checks are authoritative. */
+export function ConnectionControls({ target, state, returnTo, saved, withMessage = false }: {
+  target: string; state: ConnectionState; returnTo: "member" | "directory" | "network"; saved?: boolean; withMessage?: boolean;
+}) {
+  if (state === "SELF") return <span className="ims-chip">This is you</span>;
+  return (
+    <div className="ims-actions">
+      {state === "CONNECTED" && (
+        <>
+          <span className="ims-chip ims-chip-strong"><Check size={12} aria-hidden="true" /> Connected</span>
+          <form action={removeConnectionAction}><Hidden target={target} returnTo={returnTo} />
+            <button type="submit" className="ims-outline-button" aria-label="Remove connection"><UserMinus size={14} aria-hidden="true" /> Remove</button></form>
+        </>
+      )}
+      {state === "OUTGOING" && (
+        <>
+          <span className="ims-chip">Request sent</span>
+          <form action={cancelAction}><Hidden target={target} returnTo={returnTo} /><button type="submit" className="ims-outline-button">Cancel request</button></form>
+        </>
+      )}
+      {state === "INCOMING" && (
+        <>
+          <form action={acceptAction}><Hidden target={target} returnTo={returnTo} /><button type="submit" className="ims-primary-button"><Check size={14} aria-hidden="true" /> Accept</button></form>
+          <form action={declineAction}><Hidden target={target} returnTo={returnTo} /><button type="submit" className="ims-outline-button"><X size={14} aria-hidden="true" /> Decline</button></form>
+        </>
+      )}
+      {state === "NONE" && (withMessage ? (
+        <details className="ims-details"><summary className="ims-primary-button"><UserPlus size={14} aria-hidden="true" /> Connect</summary>
+          <form action={connectAction} className="ims-stack ims-mt-1"><Hidden target={target} returnTo={returnTo} />
+            <label className="ims-field">Add a short note (optional)<textarea name="message" maxLength={300} placeholder="Hello, I am also an IMS graduate…" /></label>
+            <div className="ims-actions"><button type="submit" className="ims-primary-button">Send request</button></div>
+          </form>
+        </details>
+      ) : (
+        <form action={connectAction}><Hidden target={target} returnTo={returnTo} /><button type="submit" className="ims-primary-button"><UserPlus size={14} aria-hidden="true" /> Connect</button></form>
+      ))}
+      {saved !== undefined && (
+        <form action={toggleSavedAction}><Hidden target={target} returnTo={returnTo} />
+          <button type="submit" className="ims-outline-button" aria-pressed={saved} aria-label={saved ? "Remove from saved members" : "Save member"}>
+            {saved ? <BookmarkCheck size={14} aria-hidden="true" /> : <Bookmark size={14} aria-hidden="true" />}{saved ? "Saved" : "Save"}
+          </button></form>
+      )}
+    </div>
+  );
+}

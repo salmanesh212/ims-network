@@ -1,0 +1,65 @@
+{
+  "dashboard": [
+    {
+      "id": "label-content-name-mismatch",
+      "impact": "serious",
+      "nodes": 7
+    }
+  ],
+  "directory": [
+    {
+      "id": "label-content-name-mismatch",
+      "impact": "serious",
+      "nodes": 4
+    }
+  ],
+  "profile-view": [
+    {
+      "id": "label-content-name-mismatch",
+      "impact": "serious",
+      "nodes": 4
+    }
+  ],
+  "profile-edit": [
+    {
+      "id": "label-content-name-mismatch",
+      "impact": "serious",
+      "nodes": 4
+    }
+  ],
+  "network": [
+    {
+      "id": "label-content-name-mismatch",
+      "impact": "serious",
+      "nodes": 4
+    }
+  ],
+  "messages": [
+    {
+      "id": "label-content-name-mismatch",
+      "impact": "serious",
+      "nodes": 4
+    }
+  ],
+  "communities": [
+    {
+      "id": "label-content-name-mismatch",
+      "impact": "serious",
+      "nodes": 4
+    }
+  ],
+  "group": [
+    {
+      "id": "label-content-name-mismatch",
+      "impact": "serious",
+      "nodes": 4
+    }
+  ],
+  "privacy": [
+    {
+      "id": "label-content-name-mismatch",
+      "impact": "serious",
+      "nodes": 4
+    }
+  ]
+}

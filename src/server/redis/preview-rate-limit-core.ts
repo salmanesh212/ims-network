@@ -10,6 +10,7 @@ export const previewLimits = {
   chatActivity: [8, 60], messageDelivery: [30, 60], messageReaction: [20, 60],
   messageSend: [10, 60], conversationOpen: [10, 300], conversationInbox: [30, 60],
   messageHistory: [45, 60], messageRead: [30, 60],
+  profileProfessional: [30, 600], connectionRequest: [20, 3600], networkAction: [60, 600], verificationRequest: [3, 3600], groupCreate: [5, 3600], groupJoin: [20, 600], groupPost: [10, 600], groupModeration: [40, 600], contentReport: [10, 600],
 } as const satisfies Record<string, readonly [number, number]>;
 
 export type PreviewLimitKind = keyof typeof previewLimits;

@@ -1,0 +1,26 @@
+# Local development database for IMS Network. Never used by Preview or Production.
+# PostgreSQL 17 plus a local Neon HTTP proxy, because the application talks to
+# the database through the Neon serverless HTTP driver.
+name: ims-network-local
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ims
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - ims-local-pgdata:/var/lib/postgresql/data
+      - ./init:/docker-entrypoint-initdb.d:ro
+  neon-proxy:
+    image: ghcr.io/timowilhelm/local-neon-http-proxy:main
+    environment:
+      PG_CONNECTION_STRING: postgres://postgres:postgres@postgres:5432/ims
+    ports:
+      - "127.0.0.1:4444:4444"
+    depends_on:
+      - postgres
+volumes:
+  ims-local-pgdata:

@@ -27,6 +27,7 @@ try {
   const tsx = cli('tsx','tsx');
   run('relay diagnostics', tsx, [path.join(__dirname, 'Test-Relay-Diagnostics.cjs'), root]);
   for (const name of typed) run(name, tsx, [path.join(root, 'tools', name + '.ts')]);
+  run('unit tests (node:test)', tsx, ['--test', 'tests/unit/**/*.test.ts']);
   run('TypeScript', cli('typescript','tsc'), ['--noEmit']);
   run('ESLint', cli('eslint','eslint'), ['--max-warnings','0']);
   console.log('PHASE23_QUALITY PASS');

@@ -430,3 +430,192 @@ body { font-size:.875rem; }
 @media(min-width:56.251rem) { .ims-topbar { position:sticky; top:0; z-index:10; } }
 @media(max-width:36.25rem) { .ims-search-trigger { flex:1 1 0; min-width:0; } .ims-nav-links a { padding-block:.65rem; } }
 @media(prefers-reduced-motion:reduce) { .ims-workspace { --ims-motion:0ms; transition:none; } .ims-command[open],.ims-command::backdrop,.ims-report-dialog[open],.ims-report-dialog::backdrop { animation:none; } }
+
+/* ---- IMS Network evolution: profiles, directory, network, communities ---- */
+.ims-flash { margin-bottom:16px; padding:10px 14px; border-radius:6px; border:1px solid var(--border); font-size:13px; }
+.ims-flash-success { background:color-mix(in oklch, var(--muted) 70%, transparent); }
+.ims-flash-error { border-color:var(--destructive); color:var(--destructive); }
+.ims-stack { display:grid; gap:16px; min-width:0; }
+.ims-panel-body { padding:16px; display:grid; gap:12px; min-width:0; }
+.ims-panel-title { padding:14px 16px 0; font-size:15px; font-weight:650; letter-spacing:-.01em; }
+.ims-muted { color:var(--muted-foreground); }
+.ims-small { font-size:12px; }
+.ims-form-grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); }
+.ims-field { display:grid; gap:5px; font-size:12px; font-weight:550; min-width:0; }
+.ims-field input,.ims-field select,.ims-field textarea { font-weight:400; font-size:13px; padding:7px 9px; border:1px solid var(--border); border-radius:5px; background:var(--background); min-width:0; width:100%; }
+.ims-field textarea { min-height:76px; resize:vertical; }
+.ims-check { display:inline-flex; align-items:center; gap:7px; font-size:13px; }
+.ims-checks { display:flex; flex-wrap:wrap; gap:10px 18px; }
+.ims-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.ims-primary-button { display:inline-flex; align-items:center; gap:7px; padding:7px 12px; border-radius:5px; background:var(--primary); color:var(--primary-foreground); font-size:12px; font-weight:600; white-space:nowrap; }
+.ims-primary-button:hover { opacity:.9; }
+.ims-danger-button { display:inline-flex; align-items:center; gap:7px; padding:7px 10px; border-radius:5px; border:1px solid var(--border); color:var(--destructive); font-size:12px; font-weight:550; }
+.ims-chip { display:inline-flex; align-items:center; gap:5px; padding:3px 8px; border-radius:999px; border:1px solid var(--border); font-size:11.5px; line-height:1.4; white-space:nowrap; }
+.ims-chip-strong { background:var(--muted); font-weight:600; }
+.ims-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.ims-badge-verified { display:inline-flex; align-items:center; gap:4px; color:var(--ims-link); font-size:12px; font-weight:600; }
+.ims-profile-hero { display:flex; gap:18px; align-items:flex-start; padding:20px; flex-wrap:wrap; }
+.ims-profile-hero h1 { font-size:clamp(1.5rem,1.2rem + 1vw,2rem); font-weight:650; letter-spacing:-.03em; line-height:1.15; }
+.ims-profile-hero .ims-headline { margin-top:4px; font-size:15px; }
+.ims-profile-layout { display:grid; gap:16px; grid-template-columns:minmax(0,1fr) minmax(240px,300px); align-items:start; }
+.ims-timeline { display:grid; gap:0; }
+.ims-timeline-item { position:relative; padding:0 0 16px 20px; border-left:2px solid var(--border); margin-left:6px; }
+.ims-timeline-item:last-child { padding-bottom:0; }
+.ims-timeline-item::before { content:""; position:absolute; left:-6px; top:4px; width:10px; height:10px; border-radius:50%; background:var(--card); border:2px solid var(--ring); }
+.ims-timeline-item h3 { font-size:14px; font-weight:650; }
+.ims-timeline-item p { font-size:13px; line-height:1.5; }
+.ims-card-grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); }
+.ims-member-card { display:grid; gap:10px; padding:14px; background:var(--card); border:1px solid var(--border); border-radius:7px; min-width:0; align-content:start; }
+.ims-member-card h3 { font-size:14px; font-weight:650; }
+.ims-member-card-head { display:flex; gap:10px; align-items:flex-start; min-width:0; }
+.ims-filter-layout { display:grid; gap:16px; grid-template-columns:minmax(220px,260px) minmax(0,1fr); align-items:start; }
+.ims-filter-panel { position:sticky; top:72px; }
+.ims-list { display:grid; gap:0; }
+.ims-list-row { display:flex; align-items:center; gap:10px; padding:10px 16px; border-top:1px solid var(--border); min-width:0; }
+.ims-list-row:first-child { border-top:0; }
+.ims-grow { flex:1; min-width:0; }
+.ims-truncate { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ims-post { display:grid; gap:8px; padding:14px 16px; border-top:1px solid var(--border); }
+.ims-post:first-child { border-top:0; }
+.ims-post-body { white-space:pre-wrap; font-size:13.5px; line-height:1.55; overflow-wrap:anywhere; }
+details.ims-details > summary { cursor:pointer; font-size:12px; font-weight:600; color:var(--ims-link); list-style:none; }
+details.ims-details[open] > summary { margin-bottom:10px; }
+@media(max-width:900px) { .ims-profile-layout,.ims-filter-layout { grid-template-columns:minmax(0,1fr); } .ims-filter-panel { position:static; } }
+
+/* ---- Visual refinement (docs/visual-refinement/VISUAL_ACTION_PLAN.md) ----
+   Same identity: tokens, colours, fonts and layout are unchanged. This layer only
+   unifies radii, control heights, interaction states and spacing utilities. */
+.ims-workspace {
+  --ims-radius-control: .375rem;   /* buttons, inputs, tags (existing tag radius) */
+  --ims-radius-surface: .4375rem;  /* panels and cards (existing 7px) */
+  --ims-control-height: 2.75rem;   /* existing touch target */
+}
+
+/* P1 + P2 + P3 — shared buttons */
+.ims-primary-button,.ims-outline-button,.ims-danger-button {
+  min-height:var(--ims-control-height); justify-content:center; gap:.45rem; padding:.5rem .85rem;
+  border-radius:var(--ims-radius-control); font-size:.8125rem; font-weight:600; line-height:1.2; cursor:pointer;
+  transition:background-color var(--ims-motion,160ms) ease,border-color var(--ims-motion,160ms) ease,color var(--ims-motion,160ms) ease,transform 80ms ease;
+}
+.ims-primary-button { border:1px solid var(--primary); }
+.ims-primary-button:hover { opacity:1; background:color-mix(in srgb,var(--primary) 88%,var(--foreground)); border-color:color-mix(in srgb,var(--primary) 88%,var(--foreground)); }
+.ims-danger-button { background:var(--card); border-color:color-mix(in srgb,var(--destructive) 35%,var(--border)); }
+.ims-danger-button:hover { background:color-mix(in srgb,var(--destructive) 8%,var(--card)); border-color:var(--destructive); }
+.ims-primary-button:active,.ims-danger-button:active { transform:translateY(1px); }
+:is(.ims-primary-button,.ims-outline-button,.ims-danger-button):is(:disabled,[aria-disabled=true]) { opacity:.55; cursor:not-allowed; transform:none; pointer-events:none; }
+.ims-text-link { border-radius:.25rem; }
+button.ims-text-link { background:none; border:0; padding:0; cursor:pointer; }
+
+/* P4 — form fields */
+.ims-field { gap:.35rem; color:var(--foreground); font-weight:600; font-size:.75rem; }
+.ims-field input,.ims-field select,.ims-field textarea {
+  min-height:var(--ims-control-height); padding:.5rem .7rem; border:1px solid var(--input); border-radius:var(--ims-radius-control);
+  background:var(--card); color:var(--foreground); font-size:.875rem; font-weight:400;
+  transition:border-color var(--ims-motion,160ms) ease,box-shadow var(--ims-motion,160ms) ease;
+}
+.ims-field textarea { min-height:5.5rem; line-height:1.5; }
+.ims-field :is(input,select,textarea)::placeholder { color:var(--muted-foreground); }
+.ims-field :is(input,select,textarea):hover { border-color:color-mix(in srgb,var(--ring) 45%,var(--input)); }
+.ims-field :is(input,select,textarea):focus-visible { outline:none; border-color:var(--ring); box-shadow:0 0 0 3px color-mix(in srgb,var(--ring) 22%,transparent); }
+.ims-field :is(input,select,textarea):is([aria-invalid=true],:user-invalid) { border-color:var(--destructive); }
+.ims-check { min-height:2rem; cursor:pointer; }
+.ims-check input { width:1rem; height:1rem; accent-color:var(--primary); }
+.ims-workspace fieldset { border:0; padding:0; margin:0; min-width:0; }
+
+/* P1 — tags and chips share the existing tag radius */
+.ims-chip { border-radius:var(--ims-radius-control); padding:.2rem .5rem; font-size:.75rem; background:var(--card); color:var(--foreground); }
+.ims-chip-strong { background:var(--muted); font-weight:600; }
+a.ims-chip { transition:border-color var(--ims-motion,160ms) ease,color var(--ims-motion,160ms) ease; }
+a.ims-chip:hover { border-color:var(--ims-link); color:var(--ims-link); }
+.ims-unread { border-radius:var(--ims-radius-control); }
+.ims-panel,.ims-member-card,.ims-metric { border-radius:var(--ims-radius-surface); }
+
+/* P8 — feedback */
+.ims-flash { display:flex; align-items:flex-start; gap:.5rem; padding:.7rem .9rem; border:1px solid var(--border); border-left-width:3px; border-radius:var(--ims-radius-control); background:var(--card); color:var(--foreground); line-height:1.5; animation:ims-enter 180ms ease-out both; }
+.ims-flash-success { border-left-color:var(--ims-success); background:color-mix(in srgb,var(--ims-success) 6%,var(--card)); }
+.ims-flash-error { border-left-color:var(--destructive); color:var(--foreground); background:color-mix(in srgb,var(--destructive) 6%,var(--card)); }
+.ims-empty { padding:1.75rem 1rem; }
+
+/* P5 — small layout utilities replacing inline styles */
+.ims-list-top { margin-top:.5rem; }
+.ims-row-between { justify-content:space-between; }
+.ims-row-center { justify-content:center; }
+.ims-panel-note { padding:0 1rem .9rem; }
+.ims-stack-tight { gap:.4rem; }
+.ims-mt-1 { margin-top:.35rem; }
+.ims-clamp-3 { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.ims-clamp-2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.ims-grid-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.ims-grid-2-1 { grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
+.ims-align-end { align-self:end; }
+.ims-align-start { align-items:start; }
+.ims-entry { display:grid; gap:.6rem; padding-bottom:.9rem; border-bottom:1px solid var(--border); }
+.ims-entry:last-of-type { border-bottom:0; }
+
+/* P6 — directory cards and filters */
+.ims-card-grid { align-items:stretch; }
+.ims-member-card { display:flex; flex-direction:column; gap:.7rem; padding:1rem; transition:border-color var(--ims-motion,160ms) ease; }
+.ims-member-card > :last-child { margin-top:auto; }
+.ims-member-card > .ims-chip { align-self:flex-start; }
+.ims-member-card .ims-actions :is(.ims-primary-button,.ims-outline-button) { min-height:2.25rem; padding:.4rem .7rem; }
+.ims-member-card:hover { border-color:color-mix(in srgb,var(--ims-link) 40%,var(--border)); }
+.ims-member-card-head { align-items:center; gap:.75rem; }
+.ims-member-card-head:hover h3 { color:var(--ims-link); }
+.ims-member-card h3 { font-size:.9375rem; line-height:1.3; letter-spacing:-.01em; }
+a.ims-member-card { color:inherit; }
+.ims-filter-panel .ims-panel-body { gap:.85rem; }
+.ims-filter-panel { position:static; }
+.ims-filter-actions { padding-top:.85rem; margin-top:.15rem; border-top:1px solid var(--border); }
+/* Filters: a disclosure on small screens, always expanded on wide screens. */
+.ims-filter-details > summary { display:flex; align-items:center; justify-content:space-between; gap:.5rem; min-height:var(--ims-control-height); padding:.75rem 1rem; cursor:pointer; font-weight:650; list-style:none; }
+.ims-filter-details > summary::-webkit-details-marker { display:none; }
+.ims-filter-details > summary::after { content:""; width:.5rem; height:.5rem; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg); transition:transform var(--ims-motion,160ms) ease; }
+.ims-filter-details[open] > summary::after { transform:rotate(-135deg); }
+.ims-filter-details[open] > summary { border-bottom:1px solid var(--border); }
+@media (min-width:56.26rem) {
+  .ims-filter-details > summary { display:none; }
+  .ims-filter-details::details-content { content-visibility:visible; display:block; }
+}
+
+/* P7 — profile hero */
+.ims-profile-hero { gap:1.25rem; padding:clamp(1rem,2.5vw,1.5rem); align-items:center; }
+.ims-profile-hero > .ims-stack:last-child,.ims-profile-hero > .ims-actions:last-child { align-self:flex-start; }
+.ims-profile-hero .ims-headline { color:var(--muted-foreground); }
+details.ims-details > summary::-webkit-details-marker { display:none; }
+details.ims-details > summary { border-radius:var(--ims-radius-control); }
+details.ims-details > summary.ims-primary-button { color:var(--primary-foreground); }
+.ims-timeline-item h3 { line-height:1.35; }
+.ims-timeline-item + .ims-timeline-item { padding-top:.15rem; }
+.ims-list-row { min-height:3.5rem; transition:background-color var(--ims-motion,160ms) ease; }
+.ims-list-row:hover { background:color-mix(in srgb,var(--muted) 55%,transparent); }
+.ims-post { padding:1rem; }
+
+/* shadcn inputs inside the member workspace use the shared control height (auth pages unchanged). */
+.ims-workspace [data-slot=input] { min-height:2.5rem; }
+/* Avoid repeating the promotion when the verified badge already shows it. */
+.ims-hero-avatar { flex:none; }
+@media (max-width:36.25rem) {
+  .ims-profile-hero { align-items:flex-start; }
+  .ims-hero-avatar > * { width:4rem; height:4rem; font-size:1.125rem; }
+  .ims-profile-hero h1 { font-size:1.5rem; }
+  .ims-details-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ims-profile-hero > .ims-stack:last-child { width:100%; }
+  .ims-grid-2,.ims-grid-2-1 { grid-template-columns:minmax(0,1fr); }
+  .ims-list-row { flex-wrap:wrap; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .ims-flash { animation:none; }
+  .ims-primary-button:active,.ims-danger-button:active { transform:none; }
+}
+
+.ims-details-grid { display:grid; gap:.85rem 1rem; }
+.ims-details-grid dt { margin-bottom:.15rem; }
+/* Avatar initials as decorative generated content (see member-avatar.tsx). */
+[data-initials]::before { content: attr(data-initials); }
+
+.ims-stack > .ims-chip { justify-self:start; }
+.ims-form-legend { margin-bottom:.35rem; font-size:.8125rem; font-weight:650; letter-spacing:-.005em; color:var(--foreground); }
+.ims-form-legend + * { margin-top:.15rem; }
+form.ims-panel-body > fieldset + fieldset { padding-top:1rem; border-top:1px solid var(--border); }
+/* The avatar form brings its own heading; drop the spacing it used above the old form. */
+.ims-avatar-panel > section { margin:0; padding:0; border:0; }

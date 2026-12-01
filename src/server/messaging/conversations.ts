@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { requireActiveMember } from "@/server/account-state";
 import { checkRateLimit } from "@/server/redis/rate-limit";
+import { mayOpenConversation } from "@/server/network/messaging-gate";
 
 import {
   ConversationOpenError,
@@ -38,6 +39,11 @@ export async function openDirectConversation(
   if (!decision.allowed) {
     // Keep the external response generic.
     // Do not reveal whether the target member exists.
+    throw new ConversationOpenError();
+  }
+
+  // Blocks and the recipient's message permission (Milestone 3).
+  if (!(await mayOpenConversation(session.user.id, parsed.data))) {
     throw new ConversationOpenError();
   }
 

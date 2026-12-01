@@ -6,6 +6,7 @@ import { Ratelimit } from "@upstash/ratelimit";
 
 import { serverEnv } from "@/server/env";
 import { previewLimiter } from "./preview-rate-limit";
+import { developmentLimiter } from "./dev-rate-limit";
 
 import {
   redis,
@@ -38,7 +39,16 @@ export type RateLimitKind =
   | "conversationOpen"
   | "conversationInbox"
   | "messageHistory"
-  | "messageRead";
+  | "messageRead"
+  | "profileProfessional"
+  | "connectionRequest"
+  | "networkAction"
+  | "verificationRequest"
+  | "groupCreate"
+  | "groupJoin"
+  | "groupPost"
+  | "groupModeration"
+  | "contentReport";
 
 function createLimiter(
   name: string,
@@ -119,6 +129,16 @@ const limiters = {
     "message-read",
     Ratelimit.slidingWindow(60, "1 m"),
   ),
+
+  profileProfessional: createLimiter("profile-professional", Ratelimit.fixedWindow(30, "10 m")),
+  connectionRequest: createLimiter("connection-request", Ratelimit.fixedWindow(20, "60 m")),
+  networkAction: createLimiter("network-action", Ratelimit.fixedWindow(60, "10 m")),
+  verificationRequest: createLimiter("verification-request", Ratelimit.fixedWindow(3, "60 m")),
+  groupCreate: createLimiter("group-create", Ratelimit.fixedWindow(5, "60 m")),
+  groupJoin: createLimiter("group-join", Ratelimit.fixedWindow(20, "10 m")),
+  groupPost: createLimiter("group-post", Ratelimit.fixedWindow(10, "10 m")),
+  groupModeration: createLimiter("group-moderation", Ratelimit.fixedWindow(40, "10 m")),
+  contentReport: createLimiter("content-report", Ratelimit.fixedWindow(10, "10 m")),
 };
 
 function hashIdentifier(
@@ -156,7 +176,7 @@ export async function checkRateLimit(
   );
 
   const decision = await evaluateRateLimit(
-    limiters[kind] ?? previewLimiter(kind),
+    limiters[kind] ?? previewLimiter(kind) ?? developmentLimiter(kind),
     identifier,
     failurePolicy,
   );
