@@ -1,8 +1,10 @@
 # Copyright and attribution
 
-Copyright © 2026 hicham-4r. All rights reserved in the original IMS Network code, documentation and design material authored by the project maintainer, subject to applicable law and any rights belonging to others.
+Copyright © 2026 hicham-4r , modified by Mohamed Salmane SHAME. All rights reserved in the original IMS Network code, documentation and design material authored by the project maintainer and co-author, subject to applicable law and any rights belonging to others.
 
 Project maintainer: [hicham-4r](https://github.com/hicham-4r)
+
+Co-author: [Mohamed Salmane SHAME](https://github.com/salmanesh212) (professional network, communities and visual refinement)
 
 Repository: https://github.com/hicham-4r/ims-network
 
