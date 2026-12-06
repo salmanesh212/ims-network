@@ -619,3 +619,264 @@ details.ims-details > summary.ims-primary-button { color:var(--primary-foregroun
 form.ims-panel-body > fieldset + fieldset { padding-top:1rem; border-top:1px solid var(--border); }
 /* The avatar form brings its own heading; drop the spacing it used above the old form. */
 .ims-avatar-panel > section { margin:0; padding:0; border:0; }
+
+/* ---- iPhone / iOS Safari and home-screen app ----
+   viewport-fit=cover (layout.tsx) lets the page run under the notch and the home
+   indicator; these rules keep content inside the safe areas. */
+html { background-color:var(--background); -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+body { overscroll-behavior-y:none; }
+a,button,summary,label,select,[role=button] { -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+.ims-topbar { padding-left:max(clamp(14px,2vw,28px),env(safe-area-inset-left)); padding-right:max(clamp(14px,2vw,28px),env(safe-area-inset-right)); }
+.ims-content { padding-left:max(clamp(.75rem,2.1vw,2rem),env(safe-area-inset-left)); padding-right:max(clamp(.75rem,2.1vw,2rem),env(safe-area-inset-right)); }
+.ims-nav { padding-top:max(18px,env(safe-area-inset-top)); padding-left:max(12px,env(safe-area-inset-left)); }
+
+/* Bottom tab bar: phones and small tablets only. */
+.ims-tabbar { display:none; }
+@media (max-width:56.25rem) {
+  .ims-tabbar {
+    position:fixed; inset:auto 0 0 0; z-index:40; display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
+    padding:.3rem max(.25rem,env(safe-area-inset-right)) max(.3rem,env(safe-area-inset-bottom)) max(.25rem,env(safe-area-inset-left));
+    background:color-mix(in srgb,var(--background) 97%,transparent); border-top:1px solid var(--border);
+    -webkit-backdrop-filter:saturate(1.4) blur(14px); backdrop-filter:saturate(1.4) blur(14px);
+  }
+  .ims-tabbar a {
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.15rem; min-height:3rem;
+    border-radius:var(--ims-radius-control,.375rem); color:var(--muted-foreground); font-size:.6875rem; font-weight:550; line-height:1.1;
+    transition:color var(--ims-motion,160ms) ease,background-color var(--ims-motion,160ms) ease;
+  }
+  .ims-tabbar a[aria-current=page] { color:var(--ims-link); font-weight:650; }
+  .ims-tabbar a:active { background:var(--muted); }
+  .ims-tabbar a:focus-visible { outline:2px solid var(--ring); outline-offset:-2px; }
+  /* Keep the last content and the chat composer above the tab bar. */
+  .ims-content { padding-bottom:calc(4.25rem + env(safe-area-inset-bottom)); }
+  /* The sidebar menu opened from the top bar stays available for secondary pages. */
+  .ims-nav.ims-nav-open { padding-bottom:calc(4.5rem + env(safe-area-inset-bottom)); }
+}
+@supports not (backdrop-filter:blur(1px)) { .ims-tabbar { background:var(--background); } }
+@media (prefers-reduced-motion:reduce) { .ims-tabbar a { transition:none; } }
+/* Touch screens (iPhone Safari): hover styles would stay "stuck" after a tap. */
+@media (hover:none) {
+  .ims-member-card:hover { border-color:var(--border); }
+  .ims-list-row:hover,.ims-inbox-row:hover,.ims-directory-table tbody tr:hover { background:transparent; }
+  .ims-outline-button:hover,.ims-nav-links a:hover,.ims-icon-button:hover,.ims-account:hover { background:transparent; }
+  .ims-metric-action:hover { background:var(--card); border-color:var(--border); }
+  a.ims-chip:hover { border-color:var(--border); color:var(--foreground); }
+}
+/* iOS Safari zooms into any focused field under 16px: keep every field at 16px on phones. */
+@media (max-width:56.25rem) {
+  .ims-workspace input:not([type=checkbox]):not([type=radio]):not([type=hidden]),
+  .ims-workspace select,.ims-workspace textarea,
+  .ims-workspace .ims-field :is(input,select,textarea) { font-size:16px; }
+}
+
+/* ---- Design refinement round 2 ----
+   Phone shell (solid tab bar, "More" sheet, lighter top bar), sidebar groups,
+   directory filters and card actions, dashboard density, avatar tints, file picker. */
+
+/* Phone tab bar: solid so content never shows through; "More" is a button styled like the tabs. */
+:root { --ims-tabbar-h:calc(3.6rem + env(safe-area-inset-bottom)); }
+@media (max-width:56.25rem) {
+  .ims-tabbar { background:var(--card); -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:0 -1px 0 var(--border); }
+  .ims-tabbar button {
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.15rem; min-height:3rem; cursor:pointer;
+    border-radius:var(--ims-radius-control,.375rem); color:var(--muted-foreground); font-size:.6875rem; font-weight:550; line-height:1.1;
+    transition:color var(--ims-motion,160ms) ease,background-color var(--ims-motion,160ms) ease;
+  }
+  .ims-tabbar button[data-active],.ims-tabbar button[aria-expanded=true] { color:var(--ims-link); font-weight:650; }
+  .ims-tabbar button:active { background:var(--muted); }
+  .ims-tabbar button:focus-visible { outline:2px solid var(--ring); outline-offset:-2px; }
+
+  /* Top bar: search, notifications, profile. Appearance moves into the More sheet. */
+  .ims-theme-top,.ims-mobile-toggle { display:none; }
+  .ims-top-profile { display:inline-flex; }
+
+  /* The sidebar becomes a sheet that rises above the tab bar. */
+  .ims-nav.ims-nav-open {
+    position:fixed; left:0; right:0; top:auto; bottom:var(--ims-tabbar-h); z-index:39; height:auto;
+    max-height:min(75dvh,40rem); padding:1rem max(1rem,env(safe-area-inset-right)) 1rem max(1rem,env(safe-area-inset-left));
+    gap:1rem; border:0; border-top:1px solid var(--border); border-radius:.75rem .75rem 0 0; background:var(--card);
+    box-shadow:0 -12px 40px #0003; overflow:auto; overscroll-behavior:contain; animation:ims-sheet-in 180ms ease-out;
+  }
+  .ims-nav.ims-nav-open .ims-brand { display:none; }
+  .ims-nav-scrim { position:fixed; inset:0; z-index:38; background:#0007; border:0; animation:ims-fade-in 180ms ease-out; }
+  .ims-nav-theme { display:flex; align-items:center; justify-content:space-between; gap:.75rem; font-size:.875rem; font-weight:550; }
+  .ims-nav-theme .ims-theme { max-width:none; min-width:7.5rem; }
+}
+@media (min-width:56.26rem) { .ims-nav-scrim,.ims-nav-theme { display:none; } }
+@keyframes ims-sheet-in { from { transform:translateY(1.5rem); opacity:0; } }
+@keyframes ims-fade-in { from { opacity:0; } }
+@media (prefers-reduced-motion:reduce) { .ims-nav.ims-nav-open,.ims-nav-scrim,.ims-tabbar button { animation:none; transition:none; } }
+
+/* Sidebar: everyday pages first, then a quieter "Account" group. */
+.ims-nav-groups { display:grid; gap:.75rem; }
+.ims-nav-secondary { padding-top:.75rem; border-top:1px solid var(--sidebar-border); }
+.ims-nav-group-label { padding:0 12px .2rem; font-size:.6875rem; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--muted-foreground); }
+.ims-nav-secondary a:not([aria-current=page]) { color:var(--muted-foreground); font-size:13px; }
+.ims-nav-secondary a:not([aria-current=page]):hover { color:var(--foreground); }
+
+/* Directory: essential filters first, the rest behind "More filters". */
+.ims-more-filters { border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:.15rem 0; }
+.ims-more-filters > summary { display:flex; align-items:center; justify-content:space-between; min-height:2.75rem; cursor:pointer; font-weight:600; color:var(--ims-link); list-style:none; }
+.ims-more-filters > summary::-webkit-details-marker { display:none; }
+.ims-more-filters > summary::after { content:""; width:.45rem; height:.45rem; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg); transition:transform var(--ims-motion,160ms) ease; }
+.ims-more-filters[open] > summary::after { transform:rotate(-135deg); }
+.ims-more-filters[open] > .ims-stack { padding:.35rem 0 .85rem; gap:.85rem; }
+.ims-more-filters fieldset { border:0; margin:0; padding:0; min-width:0; }
+.ims-field-legend { grid-column:1/-1; padding:0; margin-bottom:.1rem; font-size:.75rem; font-weight:600; color:var(--muted-foreground); }
+.ims-result-summary { font-size:.8125rem; color:var(--muted-foreground); font-variant-numeric:tabular-nums; }
+
+/* Directory cards: one main action, Save as an icon, destructive actions in a menu. */
+.ims-card-actions { flex-wrap:nowrap; }
+.ims-card-actions > form:last-child:has(.ims-save-toggle) { margin-left:auto; }
+.ims-save-toggle { border:1px solid var(--border); }
+.ims-save-toggle[aria-pressed=true] { color:var(--ims-link); border-color:color-mix(in srgb,var(--ims-link) 45%,var(--border)); }
+.ims-member-card .ims-icon-button { width:2.25rem; height:2.25rem; }
+@media (hover:none) { .ims-member-card .ims-icon-button { width:2.75rem; height:2.75rem; } }
+.ims-menu { position:relative; }
+.ims-menu > summary { list-style:none; cursor:pointer; }
+.ims-menu > summary::-webkit-details-marker { display:none; }
+.ims-menu[open] > summary { background:var(--muted); color:var(--foreground); }
+.ims-menu-panel { position:absolute; bottom:calc(100% + .25rem); left:0; z-index:20; min-width:12rem; padding:.25rem; background:var(--popover); border:1px solid var(--border); border-radius:var(--ims-radius-control,.375rem); box-shadow:0 8px 24px #0002; }
+.ims-menu-item { display:flex; align-items:center; gap:.5rem; width:100%; min-height:2.5rem; padding:.5rem .65rem; border-radius:.3rem; font-size:.8125rem; font-weight:550; text-align:left; cursor:pointer; }
+.ims-menu-item:hover,.ims-menu-item:focus-visible { background:var(--muted); }
+.ims-menu-danger { color:var(--destructive); }
+
+/* Dashboard */
+.ims-heading-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; }
+.ims-snapshot-toggle { font-size:.8125rem; }
+.ims-overview .ims-metrics { grid-template-columns:repeat(3,minmax(0,1fr)); }
+@media (max-width:36.25rem) {
+  .ims-overview .ims-metrics { gap:.5rem; }
+  .ims-overview .ims-metric { padding:.65rem .7rem; gap:.25rem; }
+  .ims-overview .ims-metric-label { font-size:.6875rem; line-height:1.25; }
+  .ims-overview .ims-metric-label svg { display:none; }
+  .ims-overview .ims-metric strong { font-size:1.375rem; }
+}
+.ims-empty-action { display:grid; justify-items:center; gap:.75rem; }
+.ims-skill-tags .ims-skill-more { background:transparent; color:var(--muted-foreground); font-variant-numeric:tabular-nums; }
+.ims-directory-table th:nth-child(1) { width:36%; }
+.ims-directory-table th:nth-child(4) { width:36%; }
+.ims-dir-meta { display:none; }
+@container ims-directory (max-width: 43rem) {
+  /* Compact list rows: avatar + name + "program · class", tags beneath the name. */
+  .ims-directory-table tbody tr { grid-template-columns:minmax(0,1fr); gap:.4rem; }
+  .ims-dir-program,.ims-dir-class { display:none !important; }
+  .ims-dir-about { padding-left:calc(2.5rem + .75rem) !important; }
+  .ims-dir-meta { display:block; font-size:.75rem; color:var(--muted-foreground); font-variant-numeric:tabular-nums; }
+}
+
+/* Initials avatars: a stable tint per member (see avatar-tone.ts); works in both themes. */
+.ims-avatar-initials[data-tone] { background:color-mix(in srgb,var(--ims-tone) 16%,var(--card)); color:color-mix(in srgb,var(--ims-tone) 60%,var(--foreground)); }
+.ims-avatar-initials[data-tone="0"] { --ims-tone:#2563eb; }
+.ims-avatar-initials[data-tone="1"] { --ims-tone:#0d9488; }
+.ims-avatar-initials[data-tone="2"] { --ims-tone:#16a34a; }
+.ims-avatar-initials[data-tone="3"] { --ims-tone:#d97706; }
+.ims-avatar-initials[data-tone="4"] { --ims-tone:#ea580c; }
+.ims-avatar-initials[data-tone="5"] { --ims-tone:#e11d48; }
+.ims-avatar-initials[data-tone="6"] { --ims-tone:#7c3aed; }
+.ims-avatar-initials[data-tone="7"] { --ims-tone:#475569; }
+
+/* Profile picture: button-styled file picker. */
+.ims-file-picker { position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .75rem; min-width:0; }
+.ims-file-input { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; clip-path:inset(50%); }
+.ims-file-picker label { cursor:pointer; }
+.ims-file-picker:has(.ims-file-input:focus-visible) label { outline:2px solid var(--ring); outline-offset:3px; }
+.ims-file-picker:has(.ims-file-input:disabled) label { opacity:.55; cursor:not-allowed; }
+.ims-file-name { min-width:0; flex:1 1 8rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.8125rem; color:var(--muted-foreground); }
+
+/* ---- Liquid Glass tab bar (phones) ----
+   A floating frosted pill: blurred, saturated backdrop, a bright top edge and a glass
+   "lens" under the current tab. Solid fallback when the browser has no backdrop blur
+   or the user asks for reduced transparency, so labels always keep their contrast. */
+:root {
+  --ims-glass-fill:color-mix(in srgb,var(--card) 84%,transparent);
+  --ims-glass-edge:#ffffffa6; --ims-glass-glow:#ffffffcc; --ims-glass-shade:#0f172a2e;
+  --ims-glass-lens:color-mix(in srgb,var(--ims-link) 13%,#ffffff9e);
+  --ims-tabbar-gap:max(.6rem,env(safe-area-inset-bottom));
+  --ims-tabbar-h:calc(3.75rem + var(--ims-tabbar-gap) + .5rem);
+}
+.dark {
+  --ims-glass-fill:color-mix(in srgb,var(--card) 88%,transparent);
+  --ims-glass-edge:#ffffff2e; --ims-glass-glow:#ffffff40; --ims-glass-shade:#00000080;
+  --ims-glass-lens:color-mix(in srgb,var(--ims-link) 22%,#ffffff1f);
+}
+@media (max-width:56.25rem) {
+  .ims-tabbar {
+    inset:auto max(.75rem,env(safe-area-inset-right)) var(--ims-tabbar-gap) max(.75rem,env(safe-area-inset-left));
+    padding:.3rem; gap:.15rem; border-radius:1.9rem; border:1px solid var(--ims-glass-edge); border-top-color:var(--ims-glass-glow);
+    background:linear-gradient(180deg,color-mix(in srgb,#fff 14%,transparent),transparent 55%),var(--ims-glass-fill);
+    -webkit-backdrop-filter:blur(22px) saturate(1.9) brightness(1.04); backdrop-filter:blur(22px) saturate(1.9) brightness(1.04);
+    box-shadow:inset 0 1px 0 var(--ims-glass-glow),inset 0 -1px 1px #ffffff14,0 10px 30px -6px var(--ims-glass-shade),0 2px 6px -2px var(--ims-glass-shade);
+  }
+  .ims-tabbar a,.ims-tabbar button { min-height:3.1rem; border-radius:1.55rem; color:var(--foreground); }
+  .ims-tabbar a:not([aria-current=page]),.ims-tabbar button:not([data-active]):not([aria-expanded=true]) { color:color-mix(in srgb,var(--foreground) 72%,transparent); }
+  .ims-tabbar a[aria-current=page],.ims-tabbar button[data-active],.ims-tabbar button[aria-expanded=true] {
+    color:var(--ims-link); background:var(--ims-glass-lens); box-shadow:inset 0 1px 0 var(--ims-glass-glow),0 1px 3px var(--ims-glass-shade);
+  }
+  .ims-tabbar a:active,.ims-tabbar button:active { background:var(--ims-glass-lens); transform:scale(.94); }
+  .ims-tabbar a,.ims-tabbar button { transition:color 160ms ease,background-color 160ms ease,transform 160ms cubic-bezier(.3,1.4,.5,1); }
+  .ims-tabbar :focus-visible { outline:2px solid var(--ring); outline-offset:-3px; }
+  /* Content scrolls under the floating bar; the last item stays reachable. */
+  .ims-content { padding-bottom:calc(var(--ims-tabbar-h) + .75rem); }
+  .ims-nav.ims-nav-open { bottom:calc(var(--ims-tabbar-h) - .25rem); left:max(.75rem,env(safe-area-inset-left)); right:max(.75rem,env(safe-area-inset-right)); border-radius:1.25rem; border:1px solid var(--border); }
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) { .ims-tabbar { background:var(--card); } }
+@media (prefers-reduced-transparency:reduce) { .ims-tabbar { background:var(--card); -webkit-backdrop-filter:none; backdrop-filter:none; } }
+@media (prefers-contrast:more) { .ims-tabbar { background:var(--card); border-color:var(--border); } .ims-tabbar a,.ims-tabbar button { color:var(--foreground) !important; } }
+@media (prefers-reduced-motion:reduce) { .ims-tabbar a:active,.ims-tabbar button:active { transform:none; } }
+
+/* ---- Directory review fixes ----
+   Names lead, not buttons; year and city as plain text; one "Open to" line; skills capped;
+   search always visible; filters apply on change; filter column stays in view on desktop. */
+.ims-dir-heading { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:1rem; }
+.ims-dir-heading > p { grid-column:1 / -1; max-width:65ch; text-wrap:pretty; }
+.ims-dir-heading h1 { text-wrap:balance; }
+.ims-dir-network { align-self:center; }
+
+.ims-member-card .ims-card-name { display:flex; align-items:center; gap:.35rem; min-width:0; font-size:1rem; font-weight:650; line-height:1.3; letter-spacing:-.01em; }
+.ims-card-name > .ims-truncate { min-width:0; }
+.ims-verified { display:inline-flex; flex:none; color:var(--ims-link); }
+.ims-you { flex:none; padding:.05rem .45rem; border-radius:999px; font-size:.6875rem; font-weight:650; letter-spacing:.01em;
+  background:color-mix(in srgb,var(--ims-link) 14%,transparent); color:var(--ims-link); }
+.ims-card-headline { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-top:.1rem;
+  font-size:.8125rem; line-height:1.35; color:var(--muted-foreground); }
+.ims-card-meta { font-size:.8125rem; font-weight:550; color:var(--foreground); font-variant-numeric:tabular-nums; }
+.ims-card-tags { display:flex; flex-wrap:wrap; gap:.35rem; }
+.ims-tag { display:inline-flex; align-items:center; gap:.3rem; padding:.15rem .55rem; border-radius:999px; font-size:.75rem; font-weight:550; line-height:1.45;
+  background:var(--muted); color:var(--foreground); }
+.ims-tag-mentor { background:color-mix(in srgb,#16a34a 14%,var(--card)); color:color-mix(in srgb,#15803d 78%,var(--foreground)); }
+.dark .ims-tag-mentor { color:color-mix(in srgb,#4ade80 80%,var(--foreground)); }
+.ims-card-skills { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; font-size:.8125rem; line-height:1.4; color:var(--muted-foreground); }
+
+/* Quiet Connect: outlined in the brand colour; solid blue stays for member pages and Accept. */
+.ims-member-card .ims-connect { color:var(--ims-link); border-color:color-mix(in srgb,var(--ims-link) 45%,var(--border)); background:transparent; }
+.ims-member-card .ims-connect:hover { background:color-mix(in srgb,var(--ims-link) 10%,transparent); }
+.ims-member-card .ims-connect:focus-visible { outline:2px solid var(--ring); outline-offset:2px; }
+.ims-member-card[data-self] { border-color:color-mix(in srgb,var(--ims-link) 35%,var(--border)); }
+
+/* Search stays visible; on phones the other filters fold under "Filters". */
+.ims-filter-search { padding-bottom:.85rem; }
+.ims-filter-search + .ims-filter-details > summary { border-top:1px solid var(--border); }
+.ims-filter-hint { font-size:.75rem; line-height:1.4; color:var(--muted-foreground); }
+@media (min-width:56.26rem) {
+  .ims-filter-search { padding-bottom:0; }
+  .ims-filter-panel { position:sticky; top:5rem; max-height:calc(100dvh - 6rem); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+}
+
+/* Phones: denser cards so a long list stays scannable. */
+@media (max-width:36rem) {
+  .ims-card-grid { gap:.6rem; }
+  .ims-member-card { padding:.85rem; gap:.55rem; }
+  .ims-dir-heading { margin-bottom:1rem; }
+  .ims-dir-heading > p { font-size:.875rem; }
+}
+
+/* ---- Navigation feedback ----
+   The pressed menu or tab link reacts at once while its page loads (useLinkStatus). */
+.ims-link-pending { position:absolute; width:0; height:0; overflow:hidden; }
+:is(.ims-nav-links,.ims-tabbar) a { position:relative; }
+:is(.ims-nav-links,.ims-tabbar) a:has(> .ims-link-pending[data-pending]) {
+  color:var(--ims-link); background:color-mix(in srgb,var(--ims-link) 12%,transparent); animation:ims-pending 1.1s ease-in-out infinite;
+}
+@keyframes ims-pending { 50% { background:color-mix(in srgb,var(--ims-link) 4%,transparent); } }
+@media (prefers-reduced-motion:reduce) { :is(.ims-nav-links,.ims-tabbar) a:has(> .ims-link-pending[data-pending]) { animation:none; } }

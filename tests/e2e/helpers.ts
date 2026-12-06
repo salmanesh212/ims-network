@@ -4,8 +4,17 @@ import { localPassword } from "./local-credentials";
 
 export async function signIn(page: Page, email: string) {
   await page.goto("/sign-in");
-  await page.getByPlaceholder("name@example.com").fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(localPassword(email));
+  const emailInput = page.getByPlaceholder("name@example.com");
+  const passwordInput = page.getByLabel("Password", { exact: true });
+  const password = localPassword(email);
+  // WebKit can finish hydrating after the first fill and reset the controlled
+  // inputs; refill until both values have stuck.
+  for (let attempt = 0; attempt < 6; attempt++) {
+    await emailInput.fill(email);
+    await passwordInput.fill(password);
+    await page.waitForTimeout(250);
+    if ((await emailInput.inputValue()) === email && (await passwordInput.inputValue()) === password) break;
+  }
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL("**/dashboard");
 }

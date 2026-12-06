@@ -3,6 +3,11 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   poweredByHeader: false,
+  // The floating dev badge covers the phone tab bar and the sidebar's sign-out button.
+  devIndicators: false,
+  // Development only: extra hostnames (e.g. this PC's Wi-Fi IP for testing on a phone),
+  // comma-separated in IMS_DEV_ALLOWED_ORIGINS. Ignored by production builds.
+  allowedDevOrigins: (process.env.IMS_DEV_ALLOWED_ORIGINS ?? "").split(",").map((h) => h.trim()).filter(Boolean),
   async headers() {
     return [{ source: "/:path*", headers: [
       { key: "X-Content-Type-Options", value: "nosniff" },

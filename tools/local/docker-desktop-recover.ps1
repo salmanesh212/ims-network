@@ -14,7 +14,13 @@ $folders = @(
   (Join-Path $env:LOCALAPPDATA "docker-secrets-engine")
 )
 
-function Test-Engine { docker info *> $null; return $LASTEXITCODE -eq 0 }
+# Windows PowerShell 5.1 turns native stderr into a terminating error under "Stop",
+# so probe the engine with a local "Continue" preference.
+function Test-Engine {
+  $ErrorActionPreference = "Continue"
+  docker info *> $null
+  return $LASTEXITCODE -eq 0
+}
 
 if (Test-Engine) { Write-Output "Docker engine already running."; exit 0 }
 

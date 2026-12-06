@@ -1,10 +1,14 @@
-﻿"use client";
+"use client";
 
 import {
+  type ChangeEvent,
   type FormEvent,
+  useEffect,
   useRef,
   useState,
 } from "react";
+import Image from "next/image";
+import { ImageUp } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { MemberAvatar } from "@/components/members/member-avatar";
@@ -37,6 +41,27 @@ export function AvatarUploadForm({
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
   const [success, setSuccess] = useState(false);
+  const [fileName, setFileName] = useState("");
+  const [preview, setPreview] = useState<string | null>(null);
+
+  // Release the local preview URL when it is replaced or the form unmounts.
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+
+  function checkFile(file: File | undefined) {
+    if (!file) return "Please select an image.";
+    if (!allowedTypes.has(file.type)) return "Choose a JPEG, PNG or WebP image.";
+    if (file.size === 0 || file.size > MAX_BYTES) return "Image must be smaller than 2 MB.";
+    return null;
+  }
+
+  function handleChoose(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    setSuccess(false);
+    const problem = file ? checkFile(file) : null;
+    setMessage(problem ?? "");
+    setFileName(file?.name ?? "");
+    setPreview(file && !problem ? URL.createObjectURL(file) : null);
+  }
 
   async function handleUpload(
     event: FormEvent<HTMLFormElement>,
@@ -50,18 +75,9 @@ export function AvatarUploadForm({
 
     const file = fileInput.current?.files?.[0];
 
-    if (!file) {
-      setMessage("Please select an image.");
-      return;
-    }
-
-    if (!allowedTypes.has(file.type)) {
-      setMessage("Choose a JPEG, PNG or WebP image.");
-      return;
-    }
-
-    if (file.size === 0 || file.size > MAX_BYTES) {
-      setMessage("Image must be smaller than 2 MB.");
+    const problem = checkFile(file);
+    if (problem || !file) {
+      setMessage(problem ?? "Please select an image.");
       return;
     }
 
@@ -93,6 +109,8 @@ export function AvatarUploadForm({
       if (fileInput.current) {
         fileInput.current.value = "";
       }
+      setFileName("");
+      setPreview(null);
 
       setSuccess(true);
       setMessage("Profile picture updated successfully.");
@@ -110,13 +128,24 @@ export function AvatarUploadForm({
   return (
     <section className="mb-8 space-y-5 border-b pb-8">
       <div className="flex items-center gap-4">
-        <MemberAvatar
-          userId={userId}
-          displayName={displayName}
-          hasAvatar={hasAvatar}
-          version={version}
-          size="lg"
-        />
+        {preview ? (
+          <Image
+            src={preview}
+            alt="Preview of the selected picture"
+            width={96}
+            height={96}
+            unoptimized
+            className="size-24 shrink-0 rounded-full border object-cover"
+          />
+        ) : (
+          <MemberAvatar
+            userId={userId}
+            displayName={displayName}
+            hasAvatar={hasAvatar}
+            version={version}
+            size="lg"
+          />
+        )}
 
         <div>
           <h3 className="font-semibold">
@@ -134,23 +163,28 @@ export function AvatarUploadForm({
         className="space-y-4"
       >
         <div className="space-y-2">
-          <label
-            htmlFor="avatar-file"
-            className="text-sm font-medium"
-          >
-            Select a profile picture
-          </label>
-
-          <input
-            ref={fileInput}
-            id="avatar-file"
-            name="file"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            disabled={uploading}
-            required
-            className="block w-full rounded-md border bg-background p-2 text-sm file:mr-3 file:rounded file:border-0 file:bg-muted file:px-3 file:py-2 file:text-sm file:font-medium"
-          />
+          {/* The native file control is visually replaced by a button-styled label;
+              the input stays focusable and keeps its accessible name from that label. */}
+          <div className="ims-file-picker">
+            <input
+              ref={fileInput}
+              id="avatar-file"
+              name="file"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              disabled={uploading}
+              required
+              onChange={handleChoose}
+              className="ims-file-input"
+            />
+            <label htmlFor="avatar-file" className="ims-outline-button">
+              <ImageUp size={16} aria-hidden="true" />
+              {fileName ? "Choose another photo" : "Choose photo…"}
+            </label>
+            <span className="ims-file-name">
+              {fileName || "No photo selected"}
+            </span>
+          </div>
 
           <p className="text-xs text-muted-foreground">
             JPEG, PNG or WebP. Maximum 2 MB.
@@ -174,7 +208,7 @@ export function AvatarUploadForm({
 
         <Button
           type="submit"
-          disabled={uploading}
+          disabled={uploading || !fileName}
         >
           {uploading
             ? "Uploading..."

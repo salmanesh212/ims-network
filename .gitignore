@@ -53,3 +53,23 @@ IMS_NETWORK_STATE_BUNDLE.txt
 # Playwright
 /test-results/
 /playwright-report/
+
+# Claude Code: per-user session data and local state (settings.json stays tracked)
+.claude/*
+!.claude/settings.json
+
+# Internal working notes, phase reports and screenshots: kept locally, not published.
+# Public docs (README links, ADRs, architecture, member guide, dev setup) stay tracked.
+/docs/visual-refinement/
+/docs/ims-evolution/
+/docs/hobby-budget.md
+/docs/avatar-storage.md
+/docs/phase16-*.md
+/docs/phase17-*.md
+/docs/phase18*.md
+/docs/phase19*.md
+/docs/phase20-*.md
+/docs/phase21*.md
+/docs/phase22-*.md
+/docs/phase24-*.md
+/docs/phase25*.md

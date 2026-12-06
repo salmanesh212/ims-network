@@ -1,7 +1,9 @@
-﻿"use client";
+"use client";
 
 import Image from "next/image";
 import { useState } from "react";
+
+import { avatarTone } from "./avatar-tone";
 
 type Props = {
   userId: string;
@@ -71,6 +73,7 @@ export function MemberAvatar({
           // Initials are drawn with CSS generated content: they are decorative,
           // and the accessible name stays the aria-label (WCAG 2.5.3 label in name).
           data-initials={getInitials(displayName)}
+          data-tone={avatarTone(userId)}
           className="ims-avatar-initials flex size-full items-center justify-center font-semibold text-muted-foreground"
         />
       )}
