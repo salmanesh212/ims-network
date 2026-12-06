@@ -13,7 +13,7 @@
 
 IMS Network is an independent, non-commercial professional networking platform for graduates of the IMS program at ESITH in Morocco. It brings professional discovery, private conversations and community administration together in a responsive, installable web application.
 
-Designed and developed by [hicham-4r](https://github.com/hicham-4r), with co-author [Mohamed Salmane SHAME](https://github.com/salmanesh212) (professional network, communities and visual refinement). The initial public release went live on **28 November 2026**. The landing page and registration are public; the network itself is restricted to approved members.
+Designed and developed by [hicham-4r](https://github.com/hicham-4r), with some personal modifications [Mohamed Salmane SHAME](https://github.com/salmanesh212) (professional network, communities and visual refinement). The initial public release went live on **28 November 2026**. The landing page and registration are public; the network itself is restricted to approved members.
 
 ## Product highlights
 
